@@ -1,0 +1,43 @@
+---
+import { Code } from 'astro:components';
+import ProductArt from '../../components/ProductArt.astro';
+import { PARTS, PRODUCTS } from '../../data';
+import Base from '../../layouts/Base.astro';
+
+export function getStaticPaths() {
+  return PARTS.flatMap((part) => (part.spec ? [{ params: { slug: part.spec.slug }, props: { part, spec: part.spec } }] : []));
+}
+const { part, spec } = Astro.props;
+
+// Samples are real files, so `astro check` fails if one stops matching its package.
+const samples = import.meta.glob<string>('../../samples/*.ts', { query: '?raw', import: 'default', eager: true });
+const sample = samples[`../../samples/${spec.slug}.ts`];
+if (!sample) throw new Error(`No sample for ${spec.slug}`);
+
+const products = PRODUCTS.filter((p) => p.parts[part.code] === 'used');
+const parts = PARTS.filter((p) => spec.usedBy.includes(p.code));
+---
+<Base title={`${part.name} | Phonic Factory`} description={`${part.code} ${part.name}: ${part.does}.`}>
+  <section class="plate spec-top">
+    <p class="code">{part.code}</p>
+    <h1>{part.name}</h1>
+    <ul>{spec.does.map((line) => <li>{line}</li>)}</ul>
+  </section>
+  <section class="spec-code">
+    <pre class="install"><code>npm install {spec.package}</code></pre>
+    {spec.selfHost && <p>This is the client. <a href={spec.repo}>Run your own {part.name}</a> on Cloudflare Workers.</p>}
+    <Code code={sample.trim()} lang="ts" theme="min-dark" />
+  </section>
+  <section class="spec-data">
+    <div><h2>Keeps</h2><ul>{spec.keeps.map((line) => <li>{line}</li>)}</ul></div>
+    <div><h2>Never keeps</h2><ul>{spec.never.map((line) => <li>{line}</li>)}</ul></div>
+  </section>
+  <section class="floor">
+    <h2>Used in</h2>
+    <div class="used-in">
+      {products.map((p) => <a class="product" href={p.href}><ProductArt art={p.art} /><h3>{p.name}</h3><span class="mono">{p.status}</span></a>)}
+      {parts.map((p) => <a class="plate tag" href={p.href}><span class="code">{p.code}</span><h3>{p.name}</h3></a>)}
+    </div>
+    <p class="mono"><a href={spec.repo}>Source on GitHub</a>, MIT licensed</p>
+  </section>
+</Base>
