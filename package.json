@@ -22,6 +22,10 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@cloudflare/workers-types": "^5.20261227.1",
+    "@phonicfactory/atproto-cf-auth": "^0.10.0",
+    "@phonicfactory/bouncer-client": "^0.1.0",
+    "@phonicfactory/switchboard-client": "^0.2.0",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2",
     "wrangler": "^4.177.0"

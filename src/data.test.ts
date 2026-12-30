@@ -12,8 +12,12 @@ describe('site data', () => {
     }
   });
 
-  it('links only over https', () => {
-    for (const { href } of [...PARTS, ...PRODUCTS]) expect(new URL(href).protocol).toBe('https:');
+  it('links to https or to a part page that exists', () => {
+    for (const { href } of PRODUCTS) expect(new URL(href).protocol).toBe('https:');
+    for (const { href, spec } of PARTS) {
+      if (spec) expect(href).toBe(`/parts/${spec.slug}/`);
+      else expect(new URL(href).protocol).toBe('https:');
+    }
   });
 });
 
