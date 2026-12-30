@@ -1,0 +1,111 @@
+---
+import Base from '../layouts/Base.astro';
+import { LAB_PROMPT, PARTS, PRODUCTS } from '../data';
+import { TAKES, peaks, synthesize } from '../scripts/tones';
+
+const waves = TAKES.map((take) => peaks(synthesize(take.syllables), 60));
+const top = Math.max(...waves.flat());
+const holes = Array.from({ length: 9 * 12 }, (_, i) => ({ x: 62 + (i % 12) * 11, y: 52 + Math.floor(i / 12) * 13.5 }));
+const ticks = Array.from({ length: 21 }, (_, n) => ((n * 13.5 - 225) * Math.PI) / 180);
+const people = [[92, 0.4, 13], [92, 2.7, 10], [92, 4.4, 12], [66, 1.5, 12], [66, 3.6, 14], [66, 5.6, 10], [40, 0.2, 9], [40, 2.4, 10]] as const;
+---
+<Base title="Phonic Factory" description="A software lab for the human voice.">
+  <section class="plate hero">
+    <h1>Less noise.<br />More voice.</h1>
+    <p>A software lab for the human voice.</p>
+    <div class="scope"><canvas id="field" role="img" aria-label="Overlapping waves of noise. Moving the filter clears them to leave one voice."></canvas></div>
+    <div class="fader">
+      <span aria-hidden="true">Noise</span>
+      <input id="filter" type="range" min="0" max="100" value="38" aria-label="Noise filter" />
+      <span aria-hidden="true">Voice</span>
+    </div>
+  </section>
+
+  <section class="tone">
+    <h2>“Sure, that works for me.”</h2>
+    <div class="takes">
+      {TAKES.map((take, i) => (
+        <div class="take">
+          <button type="button" aria-label={`Play ${take.name.toLowerCase()} take`}>
+            <svg class="i-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2l13 8-13 8z" /></svg>
+            <svg class="i-pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h4v14H4zM12 3h4v14h-4z" /></svg>
+          </button>
+          <h3>{take.name}</h3>
+          <div class="wave">
+            <svg viewBox="0 0 60 40" preserveAspectRatio="none" aria-hidden="true">
+              {waves[i]!.map((p, b) => { const h = Math.max(1, (p / top) * 38); return <rect x={b + 0.2} y={20 - h / 2} width="0.55" height={h} />; })}
+            </svg>
+            <input type="range" min="0" max="100" value="0" aria-label={`Position in the ${take.name.toLowerCase()} take`} />
+          </div>
+        </div>
+      ))}
+    </div>
+    <p class="mono">Placeholder tones. Voices coming.</p>
+  </section>
+
+  <section class="floor" id="line">
+    <h2>Idea in. Product out.</h2>
+    {PRODUCTS.map((product) => (
+      <article class="run">
+        <p class="idea">{product.idea}</p>
+        <ul class="slots" aria-label={`Parts in ${product.name}`}>
+          {PARTS.map((part) => {
+            const state = product.parts[part.code];
+            return state
+              ? <li class={state}><span class="mono">{part.code}</span><b>{part.job}</b>{state === 'planned' && <span class="mono">Planned</span>}</li>
+              : <li class="empty" aria-hidden="true" />;
+          })}
+        </ul>
+        <a class="product" href={product.href}>
+          <svg viewBox="0 0 360 220" aria-hidden="true">
+            {product.art === 'voxpop' && <>
+              <rect class="shade" x="46" y="36" width="272" height="160" rx="6" /><rect class="face" x="40" y="28" width="272" height="160" rx="6" />
+              {holes.map((h) => <circle cx={h.x} cy={h.y} r="3" />)}
+              {[78, 52, 66, 38].map((w, n) => <rect x="212" y={52 + n * 21} width={w} height="9" />)}
+              <circle cx="228" cy="157" r="14" /><circle cx="274" cy="157" r="14" />
+            </>}
+            {product.art === 'bardcast' && <>
+              <circle class="shade" cx="185" cy="117" r="88" /><circle cx="180" cy="110" r="88" />
+              <path class="face" d="M180 40l61 35v70l-61 35-61-35V75z" />
+              <path class="cut" d="M180 40l-37 82h74zM119 75l24 47-24 23M241 75l-24 47 24 23M143 122l37 58 37-58" />
+              {ticks.map((a) => <path class="cut" d={`M${180 + 96 * Math.cos(a)} ${110 + 96 * Math.sin(a)}L${180 + 106 * Math.cos(a)} ${110 + 106 * Math.sin(a)}`} />)}
+            </>}
+            {product.art === 'kinship' && <>
+              {[92, 66, 40].map((r) => <circle class="cut" cx="180" cy="110" r={r} />)}
+              <circle cx="180" cy="110" r="20" />
+              {people.map(([r, a, s]) => <circle class="face cut" cx={180 + r * Math.cos(a)} cy={110 + r * Math.sin(a)} r={s} />)}
+            </>}
+          </svg>
+          <h3>{product.name}</h3><span class="mono">{product.status}</span>
+        </a>
+      </article>
+    ))}
+  </section>
+
+  <section class="parts" id="parts">
+    <h2>Open parts.</h2>
+    <div class="tags">
+      {PARTS.map((part) => (
+        <a class="plate tag" href={part.href}>
+          <span class="code">{part.code}</span>
+          <h3>{part.name}</h3>
+          <span>{part.does}</span>
+        </a>
+      ))}
+    </div>
+    <p class="mono">MIT licensed. Built on Cloudflare Workers and the AT Protocol.</p>
+  </section>
+
+  <section class="talk">
+    <h2>Talk to us.</h2>
+    {LAB_PROMPT ? (
+      <iframe title="Leave a voice message" src={`https://embed.voxpop.audio/${LAB_PROMPT.handle}/${LAB_PROMPT.promptId}`} allow="microphone; screen-wake-lock" loading="lazy"></iframe>
+    ) : (
+      <div class="plate box"><div class="grille" aria-hidden="true"></div><div class="rec" aria-hidden="true"></div><p>Voice line opens soon.</p></div>
+    )}
+  </section>
+</Base>
+<script>
+  import '../scripts/field';
+  import '../scripts/takes';
+</script>

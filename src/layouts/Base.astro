@@ -1,0 +1,40 @@
+---
+import '@fontsource/barlow-condensed/latin-600.css';
+import '@fontsource/barlow-condensed/latin-700.css';
+import '@fontsource/ibm-plex-mono/latin-500.css';
+import '@fontsource-variable/instrument-sans/index.css';
+import '../styles/global.css';
+
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/">
+        <svg id="logo" viewBox="0 0 34 28" aria-hidden="true">
+          {[1, 2, 3, 4, 5, 6].map((n) => <rect x={(n - 1) * 6} y={28 - 22 / n} width="4" height={22 / n} />)}
+          <circle cx="2" cy="2" r="2" />
+        </svg>
+        Phonic Factory
+      </a>
+      <nav aria-label="Main"><a href="/#line">Line</a><a href="/#parts">Parts</a><a href="/philosophy/">Why</a></nav>
+    </header>
+    <main><slot /></main>
+    <footer>
+      <span>Phonic Factory</span>
+      <a href="https://github.com/phonicfactory">GitHub</a>
+      <a href="https://www.npmjs.com/org/phonicfactory">npm</a>
+    </footer>
+  </body>
+</html>

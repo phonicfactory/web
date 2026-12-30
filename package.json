@@ -1,0 +1,29 @@
+{
+  "name": "@phonicfactory/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "phonicfactory.com, a static Astro site on Cloudflare Workers.",
+  "packageManager": "npm@12.2.3",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "typecheck": "astro check",
+    "test": "vitest run",
+    "verify": "npm run typecheck && npm run test && npm run build",
+    "deploy": "npm run verify && wrangler deploy"
+  },
+  "dependencies": {
+    "@fontsource-variable/instrument-sans": "^6.0.1",
+    "@fontsource/barlow-condensed": "^6.0.2",
+    "@fontsource/ibm-plex-mono": "^6.0.2",
+    "astro": "^7.5.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  }
+}
