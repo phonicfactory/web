@@ -3,5 +3,7 @@
   "name": "phonicfactory-web",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./dist", "not_found_handling": "404-page" },
-  "routes": [{ "pattern": "phonicfactory.com", "custom_domain": true }]
+  "routes": [{ "pattern": "phonicfactory.com", "custom_domain": true }],
+  // Lets Cloudflare build a preview of each pull request. It can stay empty.
+  "previews": {}
 }
