@@ -72,7 +72,7 @@ export const PARTS: Part[] = [
 
 export const PRODUCTS: Product[] = [
   { name: 'Vox Pop', idea: 'Hear from your audience', art: 'voxpop', status: 'Live', href: 'https://voxpop.audio', parts: { 'PF-01': 'used', 'PF-03': 'used', 'PF-04': 'used' } },
-  { name: 'Bardcast', idea: 'Turn game night into a show', art: 'bardcast', status: 'Launching soon', href: 'https://bardcast.app', parts: { 'PF-01': 'used', 'PF-02': 'planned', 'PF-04': 'used' } },
+  { name: 'Bardcast', idea: 'Turn game night into a show', art: 'bardcast', status: 'Launching soon', href: 'https://bardcast.app', parts: { 'PF-01': 'used', 'PF-02': 'used', 'PF-04': 'used' } },
   { name: 'Kinship', idea: 'Keep up with your people', art: 'kinship', status: 'Launching soon', href: 'https://github.com/phonicfactory/kinship', parts: { 'PF-02': 'used' } },
 ];
 
